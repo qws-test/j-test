@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XLSX Compare — сборка с помощью Apache Maven.
+
+  Основные команды:
+    mvn clean package  ...  сборка fat-jar: target/xlsx-compare-1.0.0-jar-with-dependencies.jar
+    mvn exec:java с -Dexec.args="samples/file1.xlsx samples/file2.xlsx" (флаг отключения GUI: "no-gui")
+                            ... запуск сравнения из CLI (когда jar ещё не собран)
+    java -jar target/xlsx-compare-1.0.0-jar-with-dependencies.jar [аргументы]
+                            ... запуск собранного jar (CLI или GUI без аргументов)
+
+  Примечание: maven.compiler.release=17 — код совместим с JDK 17+, включая Java 25.
+  Для сборки под Java 25 запустите Maven на JDK 25 и при желании установите release=25.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>ru.xlsxcompare</groupId>
+  <artifactId>xlsx-compare</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>XLSX Compare</name>
+  <description>Сравнение двух xlsx-файлов одинаковой структуры (лист с заголовками, 10 колонок, ~900 строк) с отображением различий</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+    <main.class>ru.xlsxcompare.Main</main.class>
+    <poi.version>5.4.1</poi.version>
+    <log4j.version>2.24.3</log4j.version>
+  </properties>
+
+  <dependencies>
+    <!-- Apache POI: чтение .xlsx -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+    <!-- Логирование через log4j2 (POI использует log4j-api) -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-api</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>xlsx-compare-${project.version}</finalName>
+    <plugins>
+
+      <!-- Компиляция -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <encoding>UTF-8</encoding>
+          <release>${maven.compiler.release}</release>
+        </configuration>
+      </plugin>
+
+      <!-- Fat-jar со всеми зависимостями и главным классом в манифесте -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.7.1</version>
+        <configuration>
+          <descriptorRefs>
+            <descriptorRef>jar-with-dependencies</descriptorRef>
+          </descriptorRefs>
+          <archive>
+            <manifest>
+              <mainClass>${main.class}</mainClass>
+            </manifest>
+          </archive>
+        </configuration>
+        <executions>
+          <execution>
+            <id>make-assembly</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Запуск: mvn exec:java с -Dexec.args="A.xlsx B.xlsx" -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>${main.class}</mainClass>
+        </configuration>
+      </plugin>
+
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Сборка под Java 25: mvn -Pjava25 clean package (на JDK 25) -->
+    <profile>
+      <id>java25</id>
+      <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+      </properties>
+    </profile>
+  </profiles>
+
+</project>
