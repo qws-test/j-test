@@ -42,6 +42,11 @@
 
 # GUI:
 ./run.sh                                         # или java -cp "libs/*:out" ru.xlsxcompare.Main
+
+# Windows 10 (cmd.exe) — аналогично через run.cmd:
+run.cmd build
+run.cmd compare samples\file1.xlsx samples\file2.xlsx --key "Артикул" --html diff-report.html --no-gui
+run.cmd                                            # GUI (при отсутствии out/ сначала выполнит сборку)
 ```
 
 Без скрипта:
