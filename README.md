@@ -49,6 +49,20 @@ run.cmd compare samples\file1.xlsx samples\file2.xlsx --key "Артикул" --h
 run.cmd                                            # GUI (при отсутствии out/ сначала выполнит сборку)
 ```
 
+### Сборка с помощью Maven (pom.xml)
+
+```bash
+mvn clean package                # fat-jar: target/xlsx-compare-1.0.0-jar-with-dependencies.jar
+java -jar target/xlsx-compare-1.0.0-jar-with-dependencies.jar A.xlsx B.xlsx --key "ID" --no-gui
+java -jar target/xlsx-compare-1.0.0-jar-with-dependencies.jar            # GUI без аргументов
+
+mvn exec:java -Dexec.args="samples/file1.xlsx samples/file2.xlsx --key ID --no-gui"
+mvn -Pjava25 clean package       # компиляция с release=25 (требуется JDK 25)
+```
+
+Зависимости (Apache POI 5.4.1, log4j2) Maven подтягивает из центрального репозитория
+автоматически — каталог `libs/` для сборки через Maven не требуется.
+
 Без скрипта:
 
 ```bash
